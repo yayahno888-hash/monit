@@ -465,8 +465,8 @@ function makeCan(T,i,shadow=true){const k=kit(T),g=new T.Group(),spin=new T.Grou
   tb.position.set(.05,.83,0);spin.add(bodyM,topM,botM,tb);g.add(spin);
   if(shadow){const sh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:k.shadow,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-.82;sh.scale.set(.9,.5,1);g.add(sh)}
   return {g,spin,bodyM,topM,botM,tb}}
-const RS=[];let DPR=Math.min(devicePixelRatio,MOB?1.5:1.75);
-function rend(T,cv){const r=new T.WebGLRenderer({canvas:cv,antialias:!MOB||devicePixelRatio<2,alpha:true,powerPreference:'high-performance',stencil:false});r.setPixelRatio(DPR);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;return r}
+const RS=[];let DPR=Math.min(devicePixelRatio,MOB?2:1.75);const DPRMIN=MOB?Math.min(1.5,devicePixelRatio):1;
+function rend(T,cv){const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance',stencil:false});r.setPixelRatio(DPR);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;return r}
 function lights(T,sc){const k=new T.DirectionalLight(0xffffff,1.3);k.position.set(-3,4,5);sc.add(k);const r=new T.DirectionalLight(0xffffff,.7);r.position.set(3,1,-4);sc.add(r);return {k,r}}
 function viewer(T,cv,box,opts){const r=rend(T,cv),scene=new T.Scene();scene.environment=envMap(T,r);const cam=new T.PerspectiveCamera(opts.fov||28,1,.1,50);const L=lights(T,scene);let w0=0,h0=0,dirty=true;const key=box.dataset.v;
   new ResizeObserver(()=>dirty=true).observe(box);
@@ -567,8 +567,8 @@ if(fine&&!reduce)document.querySelectorAll('.btn,.cta,.carr').forEach(b=>{b.addE
 /* ---------- loop ---------- */
 let lastT=0,slow=0;function tick(t){const dt=lastT?Math.min(250,t-lastT):16;lastT=t;
   if(lenis)lenis.raf(t);if(curFrame)curFrame();autoplay(dt);if(G)G.frame(t);if(G2)G2.frame(t);if(G3)G3.frame(t);if(G4)G4.frame(t);
-  if(!document.hidden&&dt<100){if(dt>24)slow++;else if(dt<17.5)slow=Math.max(0,slow-1);
-    if(slow>(MOB?25:45)&&DPR>1){DPR=Math.max(1,+(DPR-.25).toFixed(2));RS.forEach(v=>v.redpr());slow=0}}
+  if(!document.hidden&&dt<100){if(dt>(MOB?40:24))slow++;else if(dt<(MOB?34:17.5))slow=Math.max(0,slow-1);
+    if(slow>(MOB?25:45)&&DPR>DPRMIN){DPR=Math.max(DPRMIN,+(DPR-.25).toFixed(2));RS.forEach(v=>v.redpr());slow=0}}
   requestAnimationFrame(tick)}
 
 /* ---------- scroll libs ---------- */
