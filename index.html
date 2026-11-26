@@ -196,6 +196,29 @@ footer .fr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 .rv{opacity:0;transform:translateY(30px)}
 .no-gsap .rv{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.orb,.hint::after{animation:none}}
+.calm{padding:clamp(72px,10vw,140px) max(5vw,16px);background:var(--base);color:var(--ink)}
+.calm .w{max-width:1240px;margin:0 auto}
+.calm .hd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,5vw,80px);align-items:end;margin-bottom:clamp(28px,4vw,56px)}
+.calm h2{margin:0;font:700 clamp(40px,5.6vw,84px)/.94 Outfit;letter-spacing:-.055em}
+.calm .hd p{margin:0;max-width:42ch;font-size:17px;line-height:1.6;opacity:.75}
+.chart{position:relative;border-top:1px solid rgba(23,23,23,.14);border-bottom:1px solid rgba(23,23,23,.14);padding:18px 0 10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .base{stroke:rgba(23,23,23,.18);stroke-width:1;stroke-dasharray:3 5}
+.chart .grid line{stroke:rgba(23,23,23,.07)}
+.chart .ax{font:500 13px Outfit;fill:rgba(23,23,23,.5)}
+.chart .c{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s cubic-bezier(.45,0,.2,1)}
+.chart .c.o{stroke:rgba(23,23,23,.32);stroke-width:2.5}
+.chart .c.m{stroke:#E2361F;stroke-width:4;transition-delay:.5s}
+.chart .lb{font:600 14px Outfit;opacity:0;transition:opacity .6s}
+.chart .lb.o{fill:rgba(23,23,23,.55);transition-delay:1.4s}.chart .lb.m{fill:#E2361F;transition-delay:2.3s}
+.chart.in .c{stroke-dashoffset:0}.chart.in .lb{opacity:1}
+.calm .ft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(28px,4vw,48px)}
+.calm .ft b{display:block;font:700 clamp(28px,3vw,40px)/1 Outfit;letter-spacing:-.04em;margin-bottom:6px}
+.calm .ft span{font-size:15px;opacity:.65}
+.calm .note{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:22px;font-size:12px;opacity:.5}
+.sess{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.calm .hd{grid-template-columns:minmax(0,1fr)}.calm .ft{grid-template-columns:minmax(0,1fr);gap:18px}.chart .ax{font-size:28px}.chart .lb{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.chart .c{transition:none;stroke-dashoffset:0}.chart .lb{opacity:1;transition:none}}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 @media(pointer:coarse){*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.top.sc{background:color-mix(in srgb,var(--bg) 94%,transparent)}.tabs{background:color-mix(in srgb,var(--fg) 12%,var(--bg))}.orb{animation:none;will-change:auto}button,a{touch-action:manipulation}}
 </style>
@@ -206,19 +229,19 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 
 <header class="top" id="hdr">
   <a class="logo" href="#top">monit</a>
-  <nav class="nav"><a href="#story">Sorten</a><a href="#anat">Inhalt</a><a href="#about">Projekt</a></nav>
+  <nav class="nav"><a href="#story">Modi</a><a href="#calm">Wirkung</a><a href="#anat">Inhalt</a><a href="#about">Projekt</a></nav>
   <a class="cta" href="#story">Entdecken</a>
 </header>
 
 <section class="hero" id="top" aria-label="Monit Energy">
-  <div class="tl"><h1>Energie, die mitdenkt. Ohne Absturz danach.</h1><p>Sechs Sorten, 80 mg Koffein, gefüllt in Deutschland. Dose anklicken, um sie kennenzulernen.</p></div>
+  <div class="tl"><h1>Ruhiger Fokus für lange Sessions.</h1><p>Energie, die gleichmäßig kommt und leise wieder geht. Für Code, Design und Lernen am Bildschirm. Dose anklicken, um sie kennenzulernen.</p></div>
   <div class="word" aria-hidden="true">monit</div>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div id="shades" hidden></div>
   <div class="htip" id="htip" aria-hidden="true"></div><div class="hint">Scrollen</div>
 </section>
 
-<section class="story" id="story" aria-label="Sorten im Detail">
+<section class="story" id="story" aria-label="Modi im Detail">
   <div class="stick">
     <div id="orbs" aria-hidden="true"></div>
     <div class="sgrid">
@@ -229,22 +252,46 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
         <div class="specs" id="specs"></div><p style="margin:-16px 0 22px;font-size:12px;opacity:.55">* pro 100 ml</p>
         <div class="sbtns"><button class="btn f" id="openZ">Zutaten ansehen</button></div>
       </div>
-      <div class="vwrap"><p class="vl">Sorte wählen</p><div class="vars" id="vars" role="group" aria-label="Sorte wählen"></div></div></div>
+      <div class="vwrap"><p class="vl">Modus wählen</p><div class="vars" id="vars" role="group" aria-label="Modus wählen"></div></div></div>
     </div>
     
   </div>
 </section>
 
-<section class="photo" id="photo" aria-label="Monit Original, eiskalt">
+<section class="calm" id="calm" aria-label="Ruhige Energie">
+  <div class="w">
+    <div class="hd"><h2 class="rv">Keine Spitze.<br>Kein Absturz.</h2><p class="rv">Normale Energy Drinks schießen hoch und lassen dich nach zwei Stunden fallen. Monit kombiniert Koffein mit L-Theanin aus grünem Tee: Der Fokus baut sich ruhig auf und hält über die ganze Session.</p></div>
+    <div class="chart" id="chart">
+      <svg viewBox="0 0 1000 340" role="img" aria-label="Schema: Energieverlauf über sechs Stunden. Typischer Energy Drink mit steiler Spitze und Absturz, Monit mit gleichmäßigem Plateau.">
+        <g class="grid"><line x1="0" y1="60" x2="1000" y2="60"/><line x1="0" y1="160" x2="1000" y2="160"/></g>
+        <line class="base" x1="0" y1="260" x2="1000" y2="260"/>
+        <path class="c o" pathLength="1" d="M0 260 C70 260 95 40 165 36 C235 32 255 230 330 292 C390 338 450 290 520 272 C590 254 820 262 1000 262"/>
+        <path class="c m" pathLength="1" d="M0 260 C110 260 150 128 260 116 C420 100 640 104 780 128 C880 146 930 220 1000 250"/>
+        <text class="lb o" x="180" y="22">Typischer Energy Drink</text>
+        <text class="lb o" x="560" y="304">Absturz</text>
+        <text class="lb m" x="470" y="90">Monit</text>
+        <g class="ax"><text x="0" y="338">0 h</text><text x="490" y="338">3 h</text><text x="960" y="338">6 h</text></g>
+      </svg>
+    </div>
+    <div class="ft">
+      <div class="rv"><b>80 mg</b><span>Koffein, so viel wie ein doppelter Espresso</span></div>
+      <div class="rv"><b>100 mg</b><span>L-Theanin, für Ruhe statt Nervosität</span></div>
+      <div class="rv"><b class="sess" id="sess">00:00</b><span>deine Session auf dieser Seite</span></div>
+    </div>
+    <div class="note"><span>Schematische Darstellung, keine Messwerte. Monit ist eine erfundene Marke.</span><span>Erhöhter Koffeingehalt. Nicht für Kinder, Schwangere und Stillende.</span></div>
+  </div>
+</section>
+
+<section class="photo" id="photo" aria-label="Monit Deep Work, eiskalt">
   <div class="ph-stick">
     <canvas id="gl4" aria-label="Monit Original Dose mit Kondenswasser"></canvas>
-    <div class="ph-txt"><p class="k">Monit Original</p><h2 id="phh">Eiskalt am besten.</h2><p>Bei 4 °C schmeckt die Zitrusnote am klarsten. Raus aus dem Kühlschrank, rein in die lange Nacht.</p></div>
+    <div class="ph-txt"><p class="k">Monit Deep Work</p><h2 id="phh">Eiskalt am besten.</h2><p>Bei 4 °C schmeckt die Zitrusnote am klarsten. Raus aus dem Kühlschrank, rein in die nächste Session.</p></div>
   </div>
 </section>
 
 <section class="anat" id="anat">
   <div class="astick">
-    <div class="ahead"><h2>Was drin ist</h2><p id="anSub">Monit Original · Zutaten</p></div>
+    <div class="ahead"><h2>Was drin ist</h2><p id="anSub">Monit Deep Work · Zutaten</p></div>
     <div class="abox" id="abox"><canvas id="gl3" aria-label="3D Dose mit Zutaten"></canvas><svg class="alines" id="alines" aria-hidden="true"></svg><ul class="alabels" id="alabels"></ul></div>
   </div>
 </section>
@@ -253,7 +300,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   <div class="w">
     <h2 class="rv">Über das Projekt</h2>
     <div class="ag">
-      <div class="rv"><h3>Aufgabe</h3><p>Eine Produktseite für eine erfundene Energy-Drink-Marke, die sich wie eine echte Launch-Kampagne anfühlt: Produkt als Held, ruhige Fläche, flüssig auf dem Handy.</p></div>
+      <div class="rv"><h3>Aufgabe</h3><p>Eine erfundene Marke mit klarer Idee: Monit, von „Monitor“, ist ruhige Energie für Menschen, die lange am Bildschirm arbeiten. Keine Spitze, kein Absturz. Die Seite soll genau so wirken: ruhig, präzise, flüssig auf dem Handy.</p></div>
       <div class="rv"><h3>Umsetzung</h3><p>Dosen in Echtzeit-3D mit selbst gezeichneten Etiketten, Sorten, die sich von selbst abwechseln, Explosionsansicht der Dose im Loop. Eine HTML-Datei, keine Bilder.</p></div>
       <div class="rv"><h3>Stack</h3><ul class="stack"><li>three.js</li><li>GSAP</li><li>Lenis</li><li>Canvas 2D</li><li>Claude als KI-Assistent</li></ul></div>
     </div>
@@ -271,17 +318,17 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 <script>
 {
 const F=[
-  {id:'original',name:'Original',taste:'Zitrus',text:'Der Klassiker. Spritzige Zitrusnote, klare Energie für lange Tage.',body:'#F0442E',label:'#F5F0DC',ink:'#F5F0DC',kcal:46,sugar:11,pal:{bg:'#F4DAD0',fg:'#2A1410',acc:'#E2361F',o1:'#F0442E',o2:'#F7A88F'}},
-  {id:'mango',name:'Mango Rush',taste:'Mango',text:'Reife Mango, ein Hauch Maracuja. Gegen das Nachmittagsloch.',body:'#F2C14E',label:'#28666E',ink:'#28666E',kcal:48,sugar:11.5,pal:{bg:'#F7E6B8',fg:'#33250A',acc:'#D48A0C',o1:'#F2C14E',o2:'#F28C3B'}},
-  {id:'lime',name:'Dry Lime',taste:'Limette',text:'Trocken, herb, kaum süß. Für vor dem Training.',body:'#B8C98A',label:'#365447',ink:'#365447',kcal:44,sugar:10.5,pal:{bg:'#E1EACB',fg:'#1D2E24',acc:'#3E6A4F',o1:'#B8C98A',o2:'#6E8F4E'}},
-  {id:'berry',name:'Night Berry',taste:'Brombeere',text:'Dunkle Beeren, weich im Abgang. Für die letzte Runde.',body:'#7650A8',label:'#B8C98A',ink:'#F5F0DC',kcal:47,sugar:11,pal:{bg:'#E2D7EF',fg:'#21153A',acc:'#6A43A0',o1:'#7650A8',o2:'#B49AD6'}},
-  {id:'zero',name:'Zero',taste:'Zitrus, zuckerfrei',text:'Gleicher Kick, null Zucker. Gesüßt mit Erythrit und Stevia.',body:'#171717',label:'#F0442E',ink:'#F5F0DC',kcal:3,sugar:0,pal:{bg:'#121212',fg:'#F2EFE8',acc:'#F0442E',o1:'#F0442E',o2:'#3A3A3A'}},
-  {id:'mono',name:'Monochrom',taste:'Weiße Grapefruit',text:'Weiße Grapefruit, leicht bitter. Reduziert auf das Wesentliche.',body:'#E8E6E1',label:'#171717',ink:'#171717',kcal:45,sugar:10.8,pal:{bg:'#E6E4DF',fg:'#171717',acc:'#171717',o1:'#C9C6BF',o2:'#2A2A2A'}}
+  {id:'original',name:'Deep Work',taste:'Zitrus',text:'Zitrus, klar und frisch. Für die Stunden, in denen nichts stören darf.',body:'#F0442E',label:'#F5F0DC',ink:'#F5F0DC',kcal:46,sugar:11,pal:{bg:'#F4DAD0',fg:'#2A1410',acc:'#E2361F',o1:'#F0442E',o2:'#F7A88F'}},
+  {id:'mango',name:'Afterlunch',taste:'Mango',text:'Reife Mango, ein Hauch Maracuja. Gegen das Nachmittagsloch, ohne Zuckerschock danach.',body:'#F2C14E',label:'#28666E',ink:'#28666E',kcal:48,sugar:11.5,pal:{bg:'#F7E6B8',fg:'#33250A',acc:'#D48A0C',o1:'#F2C14E',o2:'#F28C3B'}},
+  {id:'lime',name:'Sprint',taste:'Limette',text:'Limette, trocken und herb. Für die letzte Stunde vor der Deadline.',body:'#B8C98A',label:'#365447',ink:'#365447',kcal:44,sugar:10.5,pal:{bg:'#E1EACB',fg:'#1D2E24',acc:'#3E6A4F',o1:'#B8C98A',o2:'#6E8F4E'}},
+  {id:'berry',name:'Night Shift',taste:'Brombeere',text:'Brombeere, weich im Abgang. Für lange Abende am Rechner.',body:'#7650A8',label:'#B8C98A',ink:'#F5F0DC',kcal:47,sugar:11,pal:{bg:'#E2D7EF',fg:'#21153A',acc:'#6A43A0',o1:'#7650A8',o2:'#B49AD6'}},
+  {id:'zero',name:'Zero',taste:'Zitrus, zuckerfrei',text:'Zitrus, null Zucker. Gleicher Fokus, nichts dazu.',body:'#171717',label:'#F0442E',ink:'#F5F0DC',kcal:3,sugar:0,pal:{bg:'#121212',fg:'#F2EFE8',acc:'#F0442E',o1:'#F0442E',o2:'#3A3A3A'}},
+  {id:'mono',name:'Monochrom',taste:'Weiße Grapefruit',text:'Weiße Grapefruit, leicht bitter. Reduziert auf das Wesentliche, wie ein leerer Desktop.',body:'#E8E6E1',label:'#171717',ink:'#171717',kcal:45,sugar:10.8,pal:{bg:'#E6E4DF',fg:'#171717',acc:'#171717',o1:'#C9C6BF',o2:'#2A2A2A'}}
 ];
 const N=F.length,de=n=>String(n).replace('.',','),$=s=>document.querySelector(s),root=document.documentElement;
 const MOB=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(pointer:fine)').matches;
-const zutaten=f=>(f.sugar?'Wasser, Zucker, Kohlensäure, ':'Wasser, Kohlensäure, Süßungsmittel (Erythrit, Steviolglycoside), ')+'Säuerungsmittel Citronensäure, natürliches Aroma ('+f.taste+'), Koffein aus grünem Kaffee, Vitamine (Niacin, B6, B12).';
+const zutaten=f=>(f.sugar?'Wasser, Zucker, Kohlensäure, ':'Wasser, Kohlensäure, Süßungsmittel (Erythrit, Steviolglycoside), ')+'Säuerungsmittel Citronensäure, natürliches Aroma ('+f.taste+'), Koffein aus grünem Kaffee, L-Theanin, Vitamine (Niacin, B6, B12).';
 const rows=f=>[['Energie',Math.round(f.kcal*4.18)+' kJ / '+f.kcal+' kcal'],['Fett','0 g'],['Kohlenhydrate',de(f.sugar)+' g'],['davon Zucker',de(f.sugar)+' g'],['Eiweiß','0 g'],['Salz','0,1 g'],['Koffein','16 mg']];
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const setProg=p=>$('#preBar').style.width=p+'%';
@@ -306,7 +353,7 @@ function setStep(i,inst=false){
   if(activeTab)activeTab.style.setProperty('--p',0);lastP=-1;[...$('#vars').children].forEach((el,k)=>{el.setAttribute('aria-pressed',k===i);if(k===i)activeTab=el;if(k===i&&el.scrollIntoView&&$('#vars').scrollWidth>$('#vars').clientWidth)$('#vars').scrollTo({left:el.offsetLeft-40,behavior:'smooth'})});
   [...orbs.children].forEach((o,k)=>o.style.transform=`translate(${Math.sin(i*1.7+k)*40}px,${Math.cos(i*1.3+k)*30}px) scale(${.85+((i+k)%3)*.15})`);
   const info=$('#sinfo'),apply=()=>{splitIn($('#sname'),f.name);$('#stext').textContent=f.text;$('#cn').textContent='0'+(i+1)+' / 0'+N;
-    $('#specs').innerHTML=`<div><b>80 mg</b><span>Koffein</span></div><div><b>${de(f.sugar)} g</b><span>Zucker*</span></div><div><b>${f.kcal}</b><span>kcal*</span></div><div><b>500 ml</b><span>Dose</span></div>`;info.classList.remove('out')};
+    $('#specs').innerHTML=`<div><b>80 mg</b><span>Koffein</span></div><div><b>${de(f.sugar)} g</b><span>Zucker*</span></div><div><b>${f.kcal}</b><span>kcal*</span></div><div><b>100 mg</b><span>L-Theanin</span></div>`;info.classList.remove('out')};
   if(first||reduce||inst)apply();else{info.classList.add('out');setTimeout(apply,280)}
   if(G2)G2.setFlavour(i,inst);
   if(inStory())setHeader(p.bg,p.fg);
@@ -348,6 +395,10 @@ function onScroll(){
 }
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.35}).observe($('#photo'));
+
+/* ---------- calm curve + session timer ---------- */
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.disconnect()}}),{threshold:.45}).observe($('#chart'));
+{const t0=Date.now(),el=$('#sess');let last='';setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),v=(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(v!==last){el.textContent=v;last=v}},1000)}
 
 /* ---------- ingredients sheet ---------- */
 function openSheet(){const f=F[step];$('#zin').innerHTML=`<h3 id="zh">Zutaten · ${f.name}</h3><p>${zutaten(f)}</p><table>${rows(f).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><small>Nährwerte pro 100 ml. Erhöhter Koffeingehalt (16 mg/100 ml). Für Kinder und schwangere oder stillende Frauen nicht empfohlen. Beispielwerte.</small>`;
@@ -436,7 +487,7 @@ function heroScene(T){
   let pe=null;hero.addEventListener('pointermove',e=>pe=e,{passive:true});
   hero.addEventListener('pointerleave',()=>{pe=null;hover=-1;hero.style.cursor='';showTip(-1)});
   hero.addEventListener('click',e=>{const i=pick(e);if(i>=0)goStep(i)});
-  v.warm();return {prime:()=>v.prime(),frame(t){if(!v.vis)return;if(pe){const e=pe;pe=null;const hv=pick(e);if(hv!==hover){hover=hv;hero.style.cursor=hover>=0?'pointer':'';$('#cur').classList.toggle('link',hover>=0)}showTip(hover,e)}v.size((w,h)=>{mob=w<700;grp.scale.setScalar(mob?Math.min(.37,.37*(w/h)/.46):Math.min(.74,.55*(w/h)/1.4+.24));grp.position.y=mob?-.1:-.05});
+  v.warm();return {prime:()=>v.prime(),frame(t){if(!v.vis)return;if(pe){const e=pe;pe=null;const hv=pick(e);if(hv!==hover){hover=hv;hero.style.cursor=hover>=0?'pointer':'';$('#cur').classList.toggle('link',hover>=0)}showTip(hover,e)}v.size((w,h)=>{mob=w<700;const lo=mob?1:Math.max(.84,Math.min(1,h/860));grp.scale.setScalar(mob?Math.min(.37,.37*(w/h)/.46):Math.min(.74,.55*(w/h)/1.4+.24)*lo);grp.position.y=mob?-.1:-.13-(1-lo)*.9});
     if(!t0)t0=t;const P=mob?M:D,wv=(t%7000)/7000;
     cans.forEach((c,k)=>{const p=P[k];c.hov+=((hover===k?1:0)-c.hov)*.12;
       const wk=Math.max(0,Math.sin(Math.min(1,Math.max(0,(wv-k*.06)/.18))*Math.PI)),lift=wk*(mob?.12:.35);const ik=Math.max(0,Math.min(1,(t-t0-k*110)/900)),ib=1+2.7*Math.pow(ik-1,3)+1.7*Math.pow(ik-1,2),drop=(1-ib)*4;
@@ -464,7 +515,7 @@ function ingr(f){return [
   f.sugar?{t:'Zucker',d:de(f.sugar)+' g pro 100 ml'}:{t:'Erythrit & Stevia',d:'null Zucker, null Absturz'},
   {t:'Kohlensäure',d:'feinperlig'},
   {t:'Natürliches Aroma',d:f.taste},
-  {t:'Citronensäure',d:'für die frische Note'},
+  {t:'L-Theanin',d:'aus grünem Tee · für ruhigen Fokus'},
   {t:'Vitamine',d:'Niacin · B6 · B12'}]}
 function anatScene(T){
   const box=$('#abox'),v=viewer(T,$('#gl3'),box,{fov:26}),c=makeCan(T,0,false);v.scene.add(c.g);v.L.k.intensity=2;v.L.r.color.set(0xf0442e);v.L.r.intensity=2.6;
@@ -500,10 +551,10 @@ function shotScene(T){
   const box=$('#photo'),v=viewer(T,$('#gl4'),box,{fov:24}),c=makeCan(T,0,false);v.scene.add(c.g);v.cam.position.set(0,0,6);v.cam.lookAt(0,0,0);
   v.L.k.intensity=1.8;v.L.r.intensity=1.4;const fill=new T.DirectionalLight(0xffd0d8,.8);fill.position.set(2,-1,4);v.scene.add(fill);
   v.warm(c.bodyM);let mob=false,k=0;
-  return {prime:()=>v.prime(),frame(t){if(!v.vis)return;v.size((w,h)=>{mob=w<700;c.g.scale.setScalar(mob?.9:1.05);c.g.position.x=mob?0:Math.min(1.15,.55*(w/h))});
+  return {prime:()=>v.prime(),frame(t){if(!v.vis)return;v.size((w,h)=>{mob=w<700;c.g.scale.setScalar(mob?.6:1.05);c.g.position.x=mob?0:Math.min(1.15,.55*(w/h))});
     k+=((box.classList.contains('in')?1:0)-k)*.035;
     c.g.rotation.z=-.42+Math.sin(t*.0007)*.05;c.g.rotation.x=.12;c.spin.rotation.y=-.35+Math.sin(t*.00045)*.55-(1-k)*1.5;
-    c.g.position.y=(mob?.55:0)+Math.sin(t*.0011)*.06-(1-k)*.8;v.L.k.position.set(-3+Math.sin(t*.0005)*2,4,5);v.r.render(v.scene,v.cam)}};
+    c.g.position.y=(mob?.42:0)+Math.sin(t*.0011)*.06-(1-k)*.8;v.L.k.position.set(-3+Math.sin(t*.0005)*2,4,5);v.r.render(v.scene,v.cam)}};
 }
 function thumbs(T){try{
   const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(90,180);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;
@@ -542,7 +593,7 @@ function startScroll(){
   const three=load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(()=>setProg(75)).catch(()=>{});
   await Promise.race([Promise.all([fonts,libs,three]),new Promise(r=>setTimeout(r,7000))]);
   /* build 3D in small steps behind the preloader, one per frame, so nothing stutters after it lifts */
-  if(window.THREE){const T=THREE,frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+  if(window.THREE){const T=THREE,frame=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,80)});
     const jobs=[()=>kit(T),()=>G=heroScene(T),()=>{G2=storyScene(T);G2.setFlavour(step,true)},()=>G3=anatScene(T),()=>G4=shotScene(T),()=>thumbs(T)];
     for(let j=0;j<jobs.length;j++){try{jobs[j]()}catch(e){console.warn('3D step',j,e)}setProg(75+Math.round((j+1)/jobs.length*25));await frame()}
     /* one silent pass so every scene has uploaded its buffers before the user sees it */
