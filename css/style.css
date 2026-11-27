@@ -1,0 +1,1197 @@
+/*
+  Monit · Stylesheet
+
+  Idee: eine ruhige, hochwertige Launch-Seite. Eine riesige Wortmarke,
+  davor echte 3D-Dosen. Beim Scrollen wechselt die Seite durch sechs Modi
+  und färbt sich jedes Mal komplett in deren Palette um.
+
+  Farben laufen über CSS-Variablen (--bg, --fg, --acc, --o1, --o2).
+  JavaScript setzt nur diese Variablen, das Umfärben macht CSS mit
+  "transition". So bleibt die Logik in JS klein.
+
+  Aufbau dieser Datei:
+    1. Grundlagen
+    2. Ladebildschirm und Cursor
+    3. Kopfzeile
+    4. Hero (erste Seite)
+    5. Modi (Story-Bereich)
+    6. Zutaten-Fenster
+    7. Kurve "Keine Spitze. Kein Absturz."
+    8. Foto-Bereich
+    9. Zutaten-Ansicht (Anatomie)
+   10. Über das Projekt und Footer
+   11. Ohne WebGL / ohne JavaScript
+   12. Touch-Geräte und reduzierte Bewegung
+*/
+
+/* ---------- 1. Grundlagen ---------- */
+:root {
+  --base: #eceae6;
+  --ink: #171717;
+  --acc: #f0442e;
+  --bg: #eceae6;
+  --fg: #171717;
+  --o1: #f0442e;
+  --o2: #f7a88f;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Lenis (weiches Scrollen) braucht diese zwei Regeln */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--ink);
+  font: 16px/1.55 Outfit, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Elemente, die GSAP beim Scrollen einblendet. Ohne GSAP sofort sichtbar. */
+.rv {
+  opacity: 0;
+  transform: translateY(30px);
+}
+.no-gsap .rv {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 2. Ladebildschirm und Cursor ---------- */
+#pre {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--base);
+  display: grid;
+  place-items: center;
+}
+#pre .w {
+  font: 700 clamp(64px, 14vw, 160px) / 1 Outfit;
+  letter-spacing: -0.06em;
+}
+#pre .bar {
+  width: min(220px, 50vw);
+  height: 2px;
+  background: rgba(23, 23, 23, 0.12);
+  margin: 18px auto 0;
+  overflow: hidden;
+}
+#pre .bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ink);
+  transition: width 0.35s;
+}
+
+/* Eigener Cursor. "difference" macht ihn auf jedem Hintergrund lesbar. */
+#cur {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 95;
+  pointer-events: none;
+  display: none;
+  mix-blend-mode: difference;
+}
+#cur.on {
+  display: block;
+}
+#cur .r {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  transition: width 0.25s, height 0.25s, margin 0.25s, background 0.25s;
+}
+#cur .d {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+}
+#cur.big .r {
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+}
+#cur.link .r {
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  background: #fff;
+}
+
+/* ---------- 3. Kopfzeile ---------- */
+.top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 18px max(4vw, 16px);
+  color: var(--fg);
+  transition: color 0.6s, background 0.4s;
+}
+.top.sc {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(12px);
+}
+.logo {
+  font: 700 24px/1 Outfit;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+.nav {
+  display: flex;
+  gap: 28px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nav a {
+  text-decoration: none;
+  opacity: 0.75;
+  padding: 10px 0;
+}
+.nav a:hover {
+  opacity: 1;
+}
+.cta {
+  justify-self: end;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 18px;
+  border-radius: 99px;
+  background: var(--fg);
+  color: var(--bg);
+  transition: background 0.6s, color 0.6s;
+}
+@media (max-width: 700px) {
+  .nav {
+    display: none;
+  }
+  .top {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+/* ---------- 4. Hero ---------- */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  background: var(--base);
+}
+.hero .tl {
+  position: absolute;
+  left: max(4vw, 16px);
+  top: max(96px, 13svh);
+  z-index: 5;
+  max-width: 300px;
+}
+.hero .tl h1 {
+  margin: 0;
+  font: 600 clamp(22px, 2.2vw, 30px) / 1.15 Outfit;
+  letter-spacing: -0.03em;
+}
+.hero .tl p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  opacity: 0.7;
+}
+/* Die riesige Wortmarke hinter den Dosen */
+.word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6svh;
+  z-index: 1;
+  text-align: center;
+  font: 800 clamp(120px, 33vw, 560px) / 0.8 Outfit;
+  letter-spacing: -0.075em;
+  color: var(--ink);
+  user-select: none;
+  white-space: nowrap;
+  will-change: transform;
+}
+#gl {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Tooltip "Deep Work ansehen" beim Zeigen auf eine Dose */
+.htip {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--base);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 99px;
+  opacity: 0;
+  transform: translate(14px, 14px);
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.htip.on {
+  opacity: 1;
+}
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 5;
+  font-size: 13px;
+  opacity: 0.6;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.hint::after {
+  content: "";
+  width: 1px;
+  height: 22px;
+  background: currentColor;
+  animation: hint 1.8s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes hint {
+  50% {
+    transform: scaleY(0.3);
+  }
+}
+@media (max-width: 700px) {
+  .hero .tl {
+    top: 84px;
+  }
+  .word {
+    bottom: 12svh;
+  }
+}
+
+/* ---------- 5. Modi (Story) ---------- */
+.story {
+  position: relative;
+  height: 100svh;
+  min-height: 680px;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background 0.8s, color 0.8s;
+}
+.stick {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+/* Weiche, glänzende Kugeln im Hintergrund */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 255, 255, 0.9),
+    var(--c) 38%,
+    color-mix(in srgb, var(--c) 70%, #000) 100%
+  );
+  transition: background 0.8s, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: float 9s ease-in-out infinite;
+  will-change: transform;
+}
+.orb.b {
+  opacity: 0.7;
+}
+@keyframes float {
+  50% {
+    translate: 0 -18px;
+  }
+}
+.sgrid {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  padding: 86px max(4vw, 16px) 40px;
+}
+.scol {
+  min-width: 0;
+}
+
+/* Karte mit der drehbaren 3D-Dose */
+.card {
+  position: relative;
+  height: min(68svh, 620px);
+  border-radius: 24px;
+  background: color-mix(in srgb, #fff 52%, transparent);
+  contain: layout paint;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.zero-on .card {
+  background: rgba(255, 255, 255, 0.06);
+}
+#gl2 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.card .cn {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.6;
+}
+.card .dh {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.55;
+}
+/* Pfeile links und rechts in der Karte */
+.carr {
+  position: absolute;
+  bottom: 12px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: color-mix(in srgb, #fff 70%, transparent);
+  color: #171717;
+  font: 500 26px/1 Outfit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding-bottom: 3px;
+  transition: transform 0.2s, background 0.2s;
+}
+.carr:hover {
+  transform: scale(1.08);
+  background: #fff;
+}
+.carr.pv {
+  left: 12px;
+}
+.carr.nx {
+  right: 12px;
+}
+
+/* Text rechts neben der Karte */
+.sname {
+  font: 800 min(9vw, 15svh, 140px) / 0.88 Outfit;
+  white-space: nowrap;
+  letter-spacing: -0.065em;
+  margin: 0 0 18px;
+  color: var(--acc);
+  transition: color 0.8s;
+}
+.stext {
+  font-size: clamp(15px, 1.25vw, 18px);
+  max-width: 42ch;
+  margin: 0 0 min(26px, 3svh);
+  opacity: 0.85;
+}
+.specs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: min(26px, 3svh);
+  max-width: 560px;
+}
+.specs div {
+  border-top: 1.5px solid color-mix(in srgb, var(--fg) 25%, transparent);
+  padding-top: 10px;
+}
+.specs b {
+  display: block;
+  font: 600 clamp(20px, 2vw, 28px) / 1.1 Outfit;
+  letter-spacing: -0.03em;
+}
+.specs span {
+  font-size: 12px;
+  opacity: 0.65;
+}
+.specs-note {
+  margin: -16px 0 22px;
+  font-size: 12px;
+  opacity: 0.55;
+}
+.sbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.btn {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 99px;
+  border: 1.5px solid var(--fg);
+  background: transparent;
+  color: var(--fg);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+.btn.f {
+  background: var(--fg);
+  color: var(--bg);
+}
+.btn:hover {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+/* Text blendet beim Moduswechsel kurz aus und wieder ein */
+.sfade {
+  transition: opacity 0.35s, transform 0.35s;
+}
+.sfade.out {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* Leiste "Modus wählen" mit kleinen Dosen-Bildern */
+.vwrap {
+  margin-top: min(26px, 3svh);
+}
+.vl {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.vars {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px;
+  border-radius: 22px;
+  background: color-mix(in srgb, #fff 46%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.vars::-webkit-scrollbar {
+  display: none;
+}
+.zero-on .vars {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.vt {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: none;
+  width: 72px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 4px 9px;
+  border-radius: 16px;
+  position: relative;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.vt img,
+.vt .ph {
+  width: 30px;
+  height: 60px;
+  object-fit: contain;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.22));
+}
+.vt .ph {
+  border-radius: 6px;
+}
+.vt span {
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.6;
+  white-space: nowrap;
+  max-width: 68px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt:hover img,
+.vt:focus-visible img {
+  transform: translateY(-5px) rotate(-4deg);
+}
+.vt[aria-pressed="true"] {
+  background: color-mix(in srgb, #fff 60%, transparent);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.35);
+}
+.zero-on .vt[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.12);
+}
+.vt[aria-pressed="true"] span {
+  opacity: 1;
+}
+.vt[aria-pressed="true"] img {
+  transform: translateY(-3px) scale(1.08);
+}
+/* Fortschrittsbalken bis zum automatischen Wechsel (--p von 0 bis 1) */
+.vt .pr {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--acc);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  opacity: 0;
+}
+.vt[aria-pressed="true"] .pr {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .story {
+    height: auto;
+    min-height: 100svh;
+  }
+  .stick {
+    height: auto;
+  }
+  .sgrid {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 14px;
+    height: auto;
+    padding-top: 76px;
+    padding-bottom: 36px;
+  }
+  .card {
+    height: 40svh;
+  }
+  .sname {
+    font-size: min(15vw, 9svh);
+    margin-bottom: 10px;
+  }
+  .stext {
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+  .specs {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .specs b {
+    font-size: 18px;
+  }
+  .vt {
+    width: 60px;
+  }
+  .vwrap {
+    margin-top: 12px;
+  }
+}
+
+/* ---------- 6. Zutaten-Fenster (fährt von unten herein) ---------- */
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 60;
+  max-height: 86svh;
+  overflow: auto;
+  background: var(--base);
+  color: var(--ink);
+  border-radius: 24px 24px 0 0;
+  padding: 28px max(5vw, 20px) 36px;
+  transform: translateY(105%);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.25);
+}
+.sheet.open {
+  transform: none;
+}
+.sheet .in {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.sheet h3 {
+  margin: 0 0 6px;
+  font: 700 32px/1.1 Outfit;
+  letter-spacing: -0.04em;
+}
+.sheet p {
+  margin: 0 0 18px;
+  opacity: 0.8;
+}
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.sheet td {
+  padding: 9px 0;
+  border-top: 1px solid rgba(23, 23, 23, 0.12);
+}
+.sheet td + td {
+  text-align: right;
+  white-space: nowrap;
+}
+.sheet small {
+  display: block;
+  margin-top: 14px;
+  font-size: 13px;
+  opacity: 0.6;
+}
+.sheet .x {
+  position: absolute;
+  right: 18px;
+  top: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.scrim.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- 7. Kurve "Keine Spitze. Kein Absturz." ---------- */
+.calm {
+  padding: clamp(72px, 10vw, 140px) max(5vw, 16px);
+  background: var(--base);
+  color: var(--ink);
+}
+.calm .w {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.calm .hd {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(20px, 5vw, 80px);
+  align-items: end;
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+.calm h2 {
+  margin: 0;
+  font: 700 clamp(40px, 5.6vw, 84px) / 0.94 Outfit;
+  letter-spacing: -0.055em;
+}
+.calm .hd p {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 17px;
+  line-height: 1.6;
+  opacity: 0.75;
+}
+.chart {
+  position: relative;
+  border-top: 1px solid rgba(23, 23, 23, 0.14);
+  border-bottom: 1px solid rgba(23, 23, 23, 0.14);
+  padding: 18px 0 10px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart .base {
+  stroke: rgba(23, 23, 23, 0.18);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+.chart .grid line {
+  stroke: rgba(23, 23, 23, 0.07);
+}
+.chart .ax {
+  font: 500 13px Outfit;
+  fill: rgba(23, 23, 23, 0.5);
+}
+/* Die Linien "zeichnen sich selbst": pathLength=1, dann dashoffset 1 → 0 */
+.chart .c {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.4s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.chart .c.o {
+  stroke: rgba(23, 23, 23, 0.32);
+  stroke-width: 2.5;
+}
+.chart .c.m {
+  stroke: #e2361f;
+  stroke-width: 4;
+  transition-delay: 0.5s;
+}
+.chart .lb {
+  font: 600 14px Outfit;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.chart .lb.o {
+  fill: rgba(23, 23, 23, 0.55);
+  transition-delay: 1.4s;
+}
+.chart .lb.m {
+  fill: #e2361f;
+  transition-delay: 2.3s;
+}
+.chart.in .c {
+  stroke-dashoffset: 0;
+}
+.chart.in .lb {
+  opacity: 1;
+}
+.calm .ft {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+.calm .ft b {
+  display: block;
+  font: 700 clamp(28px, 3vw, 40px) / 1 Outfit;
+  letter-spacing: -0.04em;
+  margin-bottom: 6px;
+}
+.calm .ft span {
+  font-size: 15px;
+  opacity: 0.65;
+}
+.calm .note {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+  font-size: 12px;
+  opacity: 0.5;
+}
+.sess {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .calm .hd {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calm .ft {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  /* SVG wird auf dem Handy kleiner skaliert, deshalb größere Schrift im SVG */
+  .chart .ax {
+    font-size: 28px;
+  }
+  .chart .lb {
+    font-size: 32px;
+  }
+}
+
+/* ---------- 8. Foto-Bereich ("Eiskalt am besten") ---------- */
+.photo {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  background: radial-gradient(ellipse at 62% 45%, #f2335a 0%, #d3143a 45%, #a80d2b 100%);
+}
+.ph-stick {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+#gl4 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ph-txt {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  justify-self: start;
+  color: #fff;
+  padding: 0 max(5vw, 20px);
+  max-width: 600px;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s 0.3s, transform 0.9s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.photo.in .ph-txt {
+  opacity: 1;
+  transform: none;
+}
+.ph-txt .k {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.ph-txt h2 {
+  margin: 0 0 12px;
+  font: 800 min(8vw, 13svh, 120px) / 0.88 Outfit;
+  letter-spacing: -0.06em;
+}
+.ph-txt p {
+  margin: 0;
+  font-size: 17px;
+  max-width: 40ch;
+  opacity: 0.9;
+}
+@media (max-width: 700px) {
+  .ph-txt {
+    align-self: end;
+    padding-bottom: 7svh;
+  }
+  .ph-txt h2 {
+    font-size: 48px;
+  }
+}
+
+/* ---------- 9. Zutaten-Ansicht (Anatomie) ---------- */
+.anat {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 55%, #33302c 0%, #171717 65%);
+  color: var(--base);
+  height: 100svh;
+  min-height: 640px;
+}
+.astick {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.ahead {
+  position: absolute;
+  left: max(4vw, 16px);
+  bottom: 8svh;
+  z-index: 3;
+  max-width: 300px;
+}
+.ahead h2 {
+  margin: 0 0 10px;
+  font: 700 clamp(40px, 5vw, 72px) / 0.95 Outfit;
+  letter-spacing: -0.05em;
+}
+.ahead p {
+  margin: 0;
+  opacity: 0.7;
+}
+.abox {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  cursor: grab;
+}
+#gl3 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* SVG-Linien von der Dose zu den Beschriftungen */
+.alines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.alines path {
+  fill: none;
+  stroke: rgba(236, 234, 230, 0.55);
+  stroke-width: 1.2;
+}
+.alines circle {
+  fill: var(--acc, #f0442e);
+}
+.alabels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.alabels li {
+  position: absolute;
+  width: max-content;
+  max-width: 230px;
+  transform: translateY(-50%);
+  opacity: var(--o, 0);
+  transition: opacity 0.2s;
+}
+.alabels li.l {
+  text-align: right;
+  transform: translate(-100%, -50%);
+}
+.alabels b {
+  display: block;
+  font: 600 clamp(15px, 1.3vw, 19px) / 1.15 Outfit;
+  letter-spacing: -0.01em;
+}
+.alabels span {
+  display: block;
+  font-size: 13px;
+  opacity: 0.65;
+  margin-top: 3px;
+}
+@media (max-width: 900px) {
+  .ahead {
+    bottom: auto;
+    top: 76px;
+  }
+  .ahead h2 {
+    font-size: 40px;
+  }
+  /* Auf dem Handy: keine Linien, Beschriftungen als Raster unten */
+  .alines {
+    display: none;
+  }
+  .alabels {
+    inset: auto 16px 18px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+  }
+  .alabels li,
+  .alabels li.l {
+    position: static;
+    transform: none !important;
+    text-align: left;
+    max-width: none;
+  }
+  .alabels b {
+    font-size: 15px;
+  }
+  .alabels span {
+    font-size: 12px;
+  }
+}
+
+/* ---------- 10. Über das Projekt und Footer ---------- */
+.about {
+  padding: clamp(64px, 9vw, 128px) max(5vw, 16px);
+  background: var(--base);
+}
+.about .w {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.about h2 {
+  margin: 0 0 36px;
+  font: 700 clamp(40px, 5vw, 72px) / 0.95 Outfit;
+  letter-spacing: -0.05em;
+}
+.ag {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 32px;
+}
+.ag h3 {
+  margin: 0 0 8px;
+  font: 600 14px Outfit;
+  opacity: 0.55;
+}
+.ag p {
+  margin: 0;
+  max-width: 44ch;
+}
+.stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stack li {
+  border: 1.5px solid rgba(23, 23, 23, 0.25);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+footer {
+  background: var(--base);
+  overflow: hidden;
+  padding: 0 max(4vw, 16px) 24px;
+}
+footer .fw {
+  font: 800 clamp(100px, 30vw, 520px) / 0.78 Outfit;
+  letter-spacing: -0.075em;
+  text-align: center;
+  margin: 0;
+}
+footer .fr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  font-size: 13px;
+  opacity: 0.6;
+  border-top: 1px solid rgba(23, 23, 23, 0.15);
+  padding-top: 14px;
+  margin-top: 10px;
+}
+
+/* ---------- 11. Ohne WebGL / ohne JavaScript ----------
+   Wenn 3D nicht läuft (alter Rechner, WebGL aus), zeigt die Karte eine
+   flache Dose aus CSS in der Farbe des Modus. Die Seite bleibt bedienbar. */
+.flat-can {
+  display: none;
+}
+.no-webgl .flat-can {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(34%, 150px);
+  aspect-ratio: 1 / 2.3;
+  transform: translate(-50%, -54%) rotate(-6deg);
+  border-radius: 18% / 8%;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.35) 30%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.3)),
+    var(--can, #f0442e);
+  box-shadow: 0 30px 40px -20px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.6s;
+}
+.no-webgl .flat-can::before,
+.no-webgl .flat-can::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 4%;
+  border-radius: 50%;
+  background: #cfcfcf;
+}
+.no-webgl .flat-can::before {
+  top: -2%;
+}
+.no-webgl .flat-can::after {
+  bottom: -2%;
+}
+.no-webgl .card .dh {
+  display: none;
+}
+.noscript {
+  position: fixed;
+  inset: auto 16px 16px;
+  z-index: 200;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--base);
+  font-size: 14px;
+}
+
+/* ---------- 12. Touch-Geräte und reduzierte Bewegung ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .hint::after {
+    animation: none;
+  }
+  .chart .c {
+    transition: none;
+    stroke-dashoffset: 0;
+  }
+  .chart .lb {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* Auf Handys ist backdrop-filter teuer und ruckelt beim Scrollen */
+@media (pointer: coarse) {
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .top.sc {
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+  }
+  .orb {
+    animation: none;
+    will-change: auto;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
